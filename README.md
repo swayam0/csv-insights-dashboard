@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🅱 CSV Insights Dashboard
 
-## Getting Started
+A professional, AI-powered dashboard for analyzing CSV data. Upload files, preview data, visualize trends with interactive charts, and generate deep insights using LLMs.
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **CSV Processing**: Robust parsing using `PapaParse` with file size (2MB) and format validation.
+- **Data Visualization**: Dynamic bar charts using `Recharts` for numeric analysis.
+- **AI Insights**: Automated trend detection and anomaly analysis powered by Gemini 1.5 Flash.
+- **Persistence**: Recent reports are saved to a Supabase PostgreSQL database.
+- **System Monitoring**: A dedicated status page to track the health of the API, Database, and LLM services.
+- **Export**: Copy insights to clipboard or download as a `.txt` file.
+
+## 🛠 Tech Stack
+
+- **Frontend**: Next.js 14 (App Router), Tailwind CSS
+- **Database**: Supabase (Postgres)
+- **AI/LLM**: Google Gemini API
+- **Charts**: Recharts
+- **Parsing**: PapaParse
+- **Containerization**: Docker, Docker Compose
+
+## 🚦 Getting Started
+
+### 1. Prerequisites
+
+- Node.js 18+
+- A Supabase project with a `reports` table:
+
+```sql
+create table reports (
+  id uuid primary key default gen_random_uuid(),
+  file_name text,
+  summary text,
+  created_at timestamp with time zone default now()
+);
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-key
+GEMINI_API_KEY=your-gemini-api-key
+```
 
-## Learn More
+### 3. Installation
 
-To learn more about Next.js, take a look at the following resources:
+#### Option A: Docker (Recommended)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run the entire stack with a single command:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+docker-compose up --build
+```
 
-## Deploy on Vercel
+#### Option B: Manual
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📜 What is done
+
+- [x] CSV upload and validation (2MB limit).
+- [x] Interactive data preview table.
+- [x] Dynamic bar charts using Recharts.
+- [x] AI-powered insight generation (Gemini 2.0 Flash).
+- [x] Persistent report history via Supabase.
+- [x] Export features (Copy to clipboard/Download .txt).
+- [x] System health status monitoring.
+
+## 🚧 What is not done
+
+- **Multi-file upload**: Only single CSV files are supported currently.
+- **Advanced data cleaning**: Relies on the user uploading relatively clean CSVs; does not handle complex data transformation.
+- **User Authentication**: The current version is a public dashboard; individual user accounts are not implemented.
+- **Real-time Collaboration**: No shared editing or live commenting features.
