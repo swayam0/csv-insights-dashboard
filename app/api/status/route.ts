@@ -31,7 +31,7 @@ export async function GET() {
 
   try {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-    const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-flash-latest"];
+    const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro", "gemini-flash-latest"];
     let retryAfter: string | null = null;
 
     for (const modelName of models) {

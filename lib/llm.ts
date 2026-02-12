@@ -10,7 +10,7 @@ async function delay(ms: number) {
 }
 
 export async function generateInsights(summary: DatasetSummary, retryCount = 0): Promise<string> {
-  const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-flash-latest"];
+  const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro", "gemini-flash-latest"];
   const currentModelName = models[Math.min(retryCount, models.length - 1)];
   
   try {
