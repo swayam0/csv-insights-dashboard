@@ -1,80 +1,66 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { logger } from "@/lib/logger";
 
 export async function GET() {
-  let dbStatus = "disconnected"
-  let llmStatus = "unreachable"
-  let dbError: string | null = null;
-  let llmError: string | null = null;
+  const start = Date.now();
 
-  try {
-    const localSupabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
-
-    const { error } = await localSupabase
-      .from("reports")
-      .select("id")
-      .limit(1)
-
-    if (!error) {
-      dbStatus = "connected"
-    } else {
-      dbStatus = "disconnected";
-      dbError = error.message;
+  const checkDatabase = async () => {
+    try {
+      const localSupabase = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      );
+      const { error } = await localSupabase.from("reports").select("id").limit(1);
+      return { 
+        status: !error ? "connected" : "disconnected", 
+        error: error?.message || null 
+      };
+    } catch (err: any) {
+      return { status: "disconnected", error: err.message };
     }
-  } catch (err: any) {
-    dbError = err.message || "Unknown DB error";
-  }
+  };
 
-  try {
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-    const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro", "gemini-flash-latest"];
-    let retryAfter: string | null = null;
+  const checkLLM = async () => {
+    try {
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      // Use a Promise with a timeout for the LLM check
+      const pingPromise = model.generateContent("ping");
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error("Timeout")), 5000)
+      );
 
-    for (const modelName of models) {
-      try {
-        const model = genAI.getGenerativeModel({ model: modelName });
-        await model.generateContent("ping");
-        llmStatus = "reachable"
-        break;
-      } catch (err: any) {
-        if (err.status === 429 || err.message?.includes("429") || err.message?.includes("quota")) {
-          llmStatus = "rate limited";
-          try {
-            const errorMsg = err.message || "";
-            const match = errorMsg.match(/retryDelay\\":\\"(\d+s)\\"/);
-            if (match && match[1]) {
-              retryAfter = match[1];
-            } else {
-              const errorText = JSON.stringify(err);
-              const jsonMatch = errorText.match(/retryDelay":"(\d+s)"/);
-              if (jsonMatch && jsonMatch[1]) {
-                retryAfter = jsonMatch[1];
-              }
-            }
-          } catch (e) {}
-        }
-        llmError = err.message || "Unknown LLM error";
+      await Promise.race([pingPromise, timeoutPromise]);
+      return { status: "reachable", error: null };
+    } catch (err: any) {
+      if (err.status === 429 || err.message?.includes("429") || err.message?.includes("quota")) {
+        return { status: "rate limited", error: err.message };
       }
+      return { status: "unreachable", error: err.message };
     }
-    
-    if (llmStatus === "rate limited" && retryAfter) {
-      llmStatus = `rate limited (retry in ${retryAfter})`;
-    }
-  } catch (err: any) {
-    llmError = err.message || "Unknown LLM error during initialization";
-  }
+  };
+
+  const [dbResult, llmResult] = await Promise.all([
+    checkDatabase(),
+    checkLLM()
+  ]);
+
+  const duration = Date.now() - start;
+  logger.info("Health check completed", { duration, db: dbResult.status, llm: llmResult.status });
 
   return NextResponse.json({
     backend: "ok",
-    database: dbStatus,
-    llm: llmStatus,
+    database: dbResult.status,
+    llm: llmResult.status,
+    performance: {
+      total_ms: duration
+    },
     details: {
-      db: dbError,
-      llm: llmError
+      db: dbResult.error,
+      llm: llmResult.error
     }
-  })
+  });
 }

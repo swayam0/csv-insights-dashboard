@@ -5,18 +5,23 @@ import CSVUploader from "@/components/CSVUploader"
 import DataPreview from "@/components/DataPreview"
 import ChartView from "@/components/ChartView"
 import InsightsPanel from "@/components/InsightsPanel"
+import QueryInterface from "@/components/QueryInterface"
 import { generateDatasetSummary } from "@/lib/csvUtils"
+import { DatasetSummary } from "@/types"
 
 export default function Home() {
   const [data, setData] = useState<Record<string, unknown>[]>([])
   const [fileName, setFileName] = useState("")
   const [selectedColumn, setSelectedColumn] = useState("")
   const [insights, setInsights] = useState("")
+  const [reportId, setReportId] = useState<string | null>(null)
+  const [datasetSummary, setDatasetSummary] = useState<DatasetSummary | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleGenerate = async () => {
     const summary = generateDatasetSummary(data)
+    setDatasetSummary(summary)
     if (!summary) return
 
     setLoading(true)
@@ -48,6 +53,7 @@ export default function Home() {
 
       const result = await res.json()
       setInsights(result.insights)
+      setReportId(result.id)
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -149,6 +155,10 @@ export default function Home() {
               </div>
             </div>
           )}
+
+          {data.length > 0 && (
+            <QueryInterface summary={datasetSummary} />
+          )}
         </div>
 
         {/* Right Column - Results */}
@@ -164,7 +174,7 @@ export default function Home() {
                 </div>
               )}
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-                <InsightsPanel insights={insights} />
+                <InsightsPanel insights={insights} reportId={reportId} />
               </div>
             </div>
           ) : (

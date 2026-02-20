@@ -1,6 +1,6 @@
 # About Me
 
-Hi! I'm [Your Name], a passionate software engineer focused on building intelligent, user-centric applications. This project is my submission for **Problem Statement B: CSV Insights Dashboard**.
+Hi! I'm Swayam Awari, a passionate software engineer focused on building intelligent, user-centric applications. This project is my submission for **Problem Statement B: CSV Insights Dashboard**.
 
 ### 🌟 Project Vision
 
@@ -13,9 +13,9 @@ My goal for this dashboard was to go beyond a functional requirement and build a
 
 ### 📄 Links
 
-- **Resume**: [[Link to Resume]](https://example.com/resume)
-- **GitHub**: [[Your GitHub Profile]](https://github.com/yourusername)
-- **LinkedIn**: [[Your LinkedIn Profile]](https://linkedin.com/in/yourusername)
+- **Resume**: https://drive.google.com/file/d/1HZb5yP5ew0ZaYpdDlPOpNCqNPgppuyCD/view?usp=drive_link
+- **GitHub**: https://github.com/swayam0
+- **LinkedIn**: https://linkedin.com/in/swayam-awari
 
 ---
 

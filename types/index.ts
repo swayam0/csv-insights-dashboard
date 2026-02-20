@@ -8,12 +8,35 @@ export interface CategoryStats {
   [column: string]: [string, number][];
 }
 
+export interface Trend {
+  column: string;
+  change: number;
+  direction: 'up' | 'down' | 'stable';
+  period: string;
+}
+
+export interface Anomaly {
+  column: string;
+  value: number;
+  rowIndex: number;
+  reason: string;
+}
+
+export interface Correlation {
+  col1: string;
+  col2: string;
+  coefficient: number;
+}
+
 export interface DatasetSummary {
   rowCount: number;
   columns: string[];
   numericStats: { [column: string]: NumericStats };
   categoryStats: CategoryStats;
   sampleRows: Record<string, unknown>[];
+  trends?: Trend[];
+  anomalies?: Anomaly[];
+  correlations?: Correlation[];
 }
 
 export interface Report {

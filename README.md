@@ -72,6 +72,24 @@ npm run dev
 - [x] Persistent report history via Supabase.
 - [x] Export features (Copy to clipboard/Download .txt).
 - [x] System health status monitoring.
+- [x] **Automated Testing**: Unit and integration tests with Vitest.
+- [x] **Input Validation**: Strict schema validation using Zod.
+- [x] **Operational Rigor**: Structured logging and environment validation.
+
+## 🧪 Testing
+
+The project includes a comprehensive suite of unit and integration tests covering AI logic and API routes.
+
+```bash
+npm test
+```
+
+## 🛡️ Security & Reliability
+
+- **Zod Validation**: All API requests and file uploads are validated against strict schemas to prevent XSS and malformed data.
+- **Error Boundaries**: Frontend crashes are caught by a global Error Boundary to prevent a blank screen.
+- **Environment Validation**: System validates required keys (Gemini, Supabase) at startup to ensure operational readiness.
+- **Structured Logging**: Standardized JSON logging for production monitoring and debugging.
 
 ## 🚧 What is not done
 

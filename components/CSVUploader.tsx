@@ -2,6 +2,7 @@
 
 import Papa from "papaparse"
 import { useState } from "react"
+import { logger } from "@/lib/logger"
 
 interface CSVUploaderProps {
   onData: (data: Record<string, unknown>[]) => void;
@@ -17,11 +18,13 @@ export default function CSVUploader({ onData, onFileName }: CSVUploaderProps) {
 
     if (file.size > 2 * 1024 * 1024) {
       setError("File too large (> 2MB)");
+      logger.warn("File upload rejected: too large", { fileName: file.name, size: file.size });
       return;
     }
 
     if (!file.name.endsWith(".csv")) {
       setError("Please upload a valid .csv file");
+      logger.warn("File upload rejected: invalid type", { fileName: file.name });
       return;
     }
 
